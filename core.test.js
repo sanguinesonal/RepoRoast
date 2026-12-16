@@ -1,6 +1,6 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import {parse,lookup,report,sample,rewrite} from './core.js'
+import {parse,lookup,report,sample,rewrite} from './docs/core.js'
 test('GitHub inputs',()=>{
  assert.equal(parse('https://github.com/foo/bar.git'),'foo/bar')
  for(const bad of ['foo/..','https://example.org/foo/bar','foo/bar/issues',''])assert.throws(()=>parse(bad))

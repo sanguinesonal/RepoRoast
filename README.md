@@ -2,6 +2,10 @@
 
 Get a playful review of a public GitHub repository, a short checklist and a shareable PNG.
 
+[Try RepoRoast on GitHub Pages](https://sanguinesonal.github.io/RepoRoast/)
+
+The hosted app reads public metadata directly from GitHub in your browser and uses built-in roast lines. Run locally for optional Ollama support.
+
 ## Run locally
 
 With Node.js 22 or newer, run **npm start** and open http://127.0.0.1:4173. No dependencies or API key required. Run **npm test** for offline tests.

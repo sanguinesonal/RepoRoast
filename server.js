@@ -1,7 +1,7 @@
 ﻿import http from 'node:http'
 import {readFileSync} from 'node:fs'
-import {lookup,report,rewrite,sample} from './core.js'
-const files=new Map(['index.html','app.js','style.css'].map(f=>['/'+f,readFileSync(new URL('./public/'+f,import.meta.url))]))
+import {lookup,report,rewrite,sample} from './docs/core.js'
+const files=new Map(['index.html','app.js','core.js','style.css'].map(f=>['/'+f,readFileSync(new URL('./docs/'+f,import.meta.url))]))
 const port=Number(process.env.PORT||4173)
 http.createServer(async(req,res)=>{
  const send=(code,body,type='application/json')=>{

@@ -1,3 +1,11 @@
+import {lookup,report,sample} from './core.js'
+async function getResult(q){
+ if(['localhost','127.0.0.1'].includes(location.hostname)){
+  return (await fetch('/api?'+q,{headers:{'X-Roast':'1'}})).json()
+ }
+ const data=q.get('demo')==='1'?sample:await lookup(q.get('repo'))
+ return report(data,q.get('mode'))
+}
 ﻿const $=s=>document.querySelector(s)
 const form=$('form'),card=$('article')
 async function roast(demo){
@@ -6,7 +14,7 @@ async function roast(demo){
  $('#submit').disabled=$('#demo').disabled=true
  try{
  const q=new URLSearchParams({mode:form.elements.tone.value,repo:demo?'':$('input').value,demo:Number(demo)})
- const result=await (await fetch('/api?'+q,{headers:{'X-Roast':'1'}})).json()
+ const result=await getResult(q)
  if(result.error)throw Error(result.error)
  const {data:d,score,line,checks,source,mode}=result
  $('#source').textContent=(demo?'SAMPLE · ':'')+mode.toUpperCase()+' · '+source
