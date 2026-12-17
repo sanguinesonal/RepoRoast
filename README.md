@@ -4,7 +4,7 @@ Get a playful review of a public GitHub repository, a short checklist and a shar
 
 [Try RepoRoast on GitHub Pages](https://sanguinesonal.github.io/RepoRoast/)
 
-The hosted app reads public metadata directly from GitHub in your browser and uses built-in roast lines. Run locally for optional Ollama support.
+The hosted app reads public metadata directly from GitHub in your browser and checks up to 20 commit titles and README size. On browsers with the Prompt API, select **Generate AI roast** to run an on-device model. A first-time model download may be required. Other browsers get a rule-based review. Run locally for optional Ollama support.
 
 ## Run locally
 
@@ -23,4 +23,4 @@ With Ollama running locally and a model installed, set the OLLAMA_MODEL environm
     $env:OLLAMA_MODEL = "llama3.2"
     npm start
 
-Only checklist labels and booleans go to the model. If the model fails or times out, built-in lines take over. The score always comes from the checklist.
+Both AI modes receive structured metadata and aggregate observations. Raw commit messages, README text and author details stay out of the prompt. If the model fails or times out, built-in lines take over. The score always comes from the checklist.

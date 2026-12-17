@@ -33,10 +33,58 @@ export function report(data,mode){
  return {data,mode,line,score:points.reduce((a,b)=>a+b,0),
  checks:checks.map(([label,ok,tip],i)=>({label,ok,tip,points:points[i],max:limits[i]})),source:'Rules'}
 }
+export async function analyze(data,mode,get=github){
+ const base=report(data,mode)
+ const [commits,readme]=data===sample?[
+  ['fix','fix','update','add a task','fix'].map(message=>({commit:{message}})),{size:184}
+ ]:await Promise.all(['commits?per_page=20','readme'].map(async path=>{
+  try{return await get('repos/'+data.name+'/'+path)}catch{return null}
+ }))
+ const evidence=[]
+ let line=base.line
+ if(Number.isFinite(readme?.size)){
+  evidence.push('README '+readme.size+' bytes')
+  if(readme.size<300)line={
+   funny:'Your '+readme.size+'-byte README is a postcard. Send installation instructions next.',
+   savage:'At '+readme.size+' bytes, the README is practically a fortune cookie. Where is the quickstart?',
+   pro:'The README is only '+readme.size+' bytes. Check whether a new user can run a complete example.'
+  }[mode]
+ }
+ if(commits?.length){
+  const titles=commits.map(c=>c.commit.message.split('\n')[0].trim().toLowerCase())
+  const repeats=titles.length-new Set(titles).size
+  const vague=titles.filter(t=>/^(fix(es)?|update(s)?|wip|changes?|test)[.!]*$/.test(t)).length
+  evidence.push('Last '+titles.length+' commits: '+repeats+' repeated titles, '+vague+' generic titles')
+  if(vague||repeats){
+   const fact='In your last '+titles.length+' commits I counted '+(vague||repeats)+(vague?' generic':' repeated')+' title'+((vague||repeats)===1?'':'s')
+   line=fact+'. '+{funny:'Give the sequel a subtitle.',savage:'Your git log has the plot development of a loading spinner.',pro:'Name the component and the change in each subject.'}[mode]
+  }
+ }
+ return {...base,evidence,line}
+}
+
+export function promptFor({data,mode,evidence,checks}){
+ const tone={funny:'playful and witty',savage:'biting but focused on the project',pro:'professional and constructive'}[mode]
+ const facts={language:data.language,stars:data.stars,forks:data.forks,archived:data.archived,
+  descriptionCharacters:data.descriptionLength,topics:data.topics,hasLicense:data.license,
+  hasLink:data.homepage,observations:evidence,missing:checks.filter(c=>!c.ok).map(c=>c.label)}
+ return 'Write a '+tone+' GitHub review in English. Cite one specific fact, preferably a commit pattern or README size, and suggest one concrete improvement. Use only the JSON facts. Unknown is not missing. Never infer code quality, README contents or personal traits. No markdown or score. Only the review, under 240 characters.\n'+JSON.stringify(facts)
+}
+
+export async function browserRoast(result,model=globalThis.LanguageModel){
+ const signal=AbortSignal.timeout(45000)
+ const session=await model.create({signal})
+ try{
+  const line=(await session.prompt(promptFor(result),{signal})).trim()
+  if(!line||line.length>240)throw Error('Invalid review')
+  return {...result,line,source:'Browser AI'}
+ }finally{session.destroy()}
+}
+
 export async function rewrite(result,model,request=fetch){
  if(!model)return result
  try{
- const r=await request('http://127.0.0.1:11434/api/generate',{method:'POST',headers:{'Content-Type':'application/json'},signal:AbortSignal.timeout(20000),body:JSON.stringify({model,stream:false,prompt:'Write one short '+({funny:'playful joke',savage:'sharp roast',pro:'professional assessment'})[result.mode]+' about this GitHub About section. Use only these facts. No personal attacks, markdown or code quality claims. Return only the sentence. '+JSON.stringify(result.checks.map(c=>[c.label,c.ok]))})})
+ const r=await request('http://127.0.0.1:11434/api/generate',{method:'POST',headers:{'Content-Type':'application/json'},signal:AbortSignal.timeout(20000),body:JSON.stringify({model,stream:false,prompt:promptFor(result)})})
  if(r.ok){
  const line=(await r.json()).response.trim()
  if(line && line.length<=240)return {...result,line,source:'Ollama'}

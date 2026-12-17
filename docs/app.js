@@ -1,10 +1,10 @@
-import {lookup,report,sample} from './core.js?v=2'
+import {lookup,analyze,sample,browserRoast} from './core.js?v=3'
 async function getResult(q){
  if(['localhost','127.0.0.1'].includes(location.hostname)){
   return (await fetch('/api?'+q,{headers:{'X-Roast':'1'}})).json()
  }
  const data=q.get('demo')==='1'?sample:await lookup(q.get('repo'))
- return report(data,q.get('mode'))
+ return analyze(data,q.get('mode'))
 }
 ﻿const $=s=>document.querySelector(s)
 const form=$('form'),card=$('article')
@@ -14,19 +14,38 @@ async function roast(demo){
  $('#submit').disabled=$('#demo').disabled=true
  try{
  const q=new URLSearchParams({mode:form.elements.tone.value,repo:demo?'':$('input').value,demo:Number(demo)})
- const result=await getResult(q)
+ let result=await getResult(q)
  if(result.error)throw Error(result.error)
- const {data:d,score,line,checks,source,mode}=result
+ const {data:d,score,checks}=result
+ function showReview({line,source,mode}){
  $('#source').textContent=(demo?'SAMPLE · ':'')+mode.toUpperCase()+' · '+source
+ $('blockquote').textContent=line
+ $('#save').onclick=()=>download(d.name,line,score,demo)
+ }
+ showReview(result)
  $('#score').textContent=score+'/100'
  $('h2').textContent=d.name
  $('#meta').textContent=[d.language,d.stars+' stars',d.forks+' forks',d.archived?'Archived':''].filter(Boolean).join(' · ')
- $('blockquote').textContent=line
  $('#list').replaceChildren(...checks.map(({label,ok,tip,points,max})=>{
  const el=document.createElement('div')
  el.textContent=(points===max?'✓ ':ok?'◐ ':'○ ')+label+' '+points+'/'+max+(points<max?' — '+tip:'')
  return el}))
- $('#save').onclick=()=>download(d.name,line,score,demo)
+ $('#facts').textContent=result.evidence?.join(' / ')||'Extra GitHub details unavailable.'
+ const ai=$('#ai'),notice=$('#notice')
+ const state=await globalThis.LanguageModel?.availability().catch(()=>'unavailable')
+ ai.hidden=!['available','downloadable','downloading'].includes(state)
+ ai.textContent=state==='available'?'Generate AI roast':'Download browser model and roast'
+ notice.textContent=ai.hidden?(result.source==='Ollama'?'Local AI via Ollama':'Browser AI unavailable here. Showing a rule-based review.'):'On-device AI. First use may require a large model download.'
+ ai.onclick=async()=>{
+  ai.disabled=$('#submit').disabled=$('#demo').disabled=true
+  notice.textContent='Preparing on-device AI...'
+  try{
+   showReview(await browserRoast(result))
+   notice.textContent='AI can make mistakes. Check the facts above.'
+   ai.textContent='Try another AI roast'
+  }catch{notice.textContent='AI could not finish. Your previous review is still here.'}
+  finally{ai.disabled=$('#submit').disabled=$('#demo').disabled=false}
+ }
  $('#status').textContent=''
  card.hidden=false
  card.scrollIntoView({behavior:'smooth',block:'nearest'})

@@ -1,6 +1,6 @@
 ﻿import http from 'node:http'
 import {readFileSync} from 'node:fs'
-import {lookup,report,rewrite,sample} from './docs/core.js'
+import {lookup,analyze,rewrite,sample} from './docs/core.js'
 const files=new Map(['index.html','app.js','core.js','style.css'].map(f=>['/'+f,readFileSync(new URL('./docs/'+f,import.meta.url))]))
 const port=Number(process.env.PORT||4173)
 http.createServer(async(req,res)=>{
@@ -17,7 +17,7 @@ http.createServer(async(req,res)=>{
  if(!['funny','savage','pro'].includes(mode))throw Error('Choose a tone.')
  const demo=q.get('demo')==='1'
  const data=demo?sample:await lookup(q.get('repo')||'')
- const result=await rewrite(report(data,mode),process.env.OLLAMA_MODEL)
+ const result=await rewrite(await analyze(data,mode),process.env.OLLAMA_MODEL)
  send(200,JSON.stringify({...result,demo}))
  }catch(e){send(400,JSON.stringify({error:e.message==='fetch failed'?'Cannot reach GitHub. Try the demo.':e.message}))}
 }).listen(port,'127.0.0.1',()=>console.log('http://127.0.0.1:'+port))

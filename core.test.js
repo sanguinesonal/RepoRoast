@@ -41,3 +41,20 @@ test('lookup normalizes whitespace before scoring',async()=>{
  const d=await lookup('a/b',async()=>({topics:['demo'],description:'  a    b  '}))
  assert.equal(report(d,'pro').score,8)
 })
+import {analyze,browserRoast,promptFor} from './docs/core.js'
+test('summarizes evidence without passing raw content to a model',async()=>{
+ const r=await analyze({...sample},'savage',async p=>p.endsWith('readme')?{size:133,content:'untrusted'}:['fix','fix','untrusted'].map(message=>({commit:{message}})))
+ assert.match(promptFor(r),/1 repeated titles, 2 generic titles/)
+ assert.doesNotMatch(promptFor(r),/untrusted/)
+ assert.match(promptFor(r),/133 bytes/)
+ let closed=false
+ const ai=await browserRoast(r,{create:async()=>({prompt:async()=> 'Two fixes. Give them names.',destroy(){closed=true}})})
+ assert.equal(ai.score,r.score)
+ assert.equal(ai.source,'Browser AI')
+ assert.ok(closed)
+})
+test('optional API errors leave the base review intact',async()=>{
+ const r=await analyze({...sample},'funny',async()=>{throw Error()})
+ assert.deepEqual(r.evidence,[])
+ assert.equal(r.line,report(sample,'funny').line)
+})
