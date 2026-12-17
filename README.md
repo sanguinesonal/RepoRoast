@@ -4,7 +4,7 @@ Get a playful review of a public GitHub repository, a short checklist and a shar
 
 [Try RepoRoast on GitHub Pages](https://sanguinesonal.github.io/RepoRoast/)
 
-The hosted app reads public metadata directly from GitHub in your browser and checks up to 20 commit titles and README size. On browsers with the Prompt API, select **Generate AI roast** to run an on-device model. A first-time model download may be required. Other browsers get a rule-based review. Run locally for optional Ollama support.
+The hosted app reads public metadata directly from GitHub in your browser and checks up to 20 commit titles and README size. Where native browser AI is unavailable, select Enable Puter AI and then Generate roast with Puter. Allow the sign-in popup. This optional third-party service uses your Puter account and may incur charges. Prompts contain public project statistics or an issue type, language and proposed change. No API key is bundled. The default rule-based review works without Puter. Run locally for optional Ollama support.
 
 ## Run locally
 

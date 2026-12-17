@@ -1,4 +1,5 @@
-import {setupReview} from './review.js?v=1'
+import {nativeReady,cloudRoast,loadProvider} from './ai.js?v=1'
+import {setupReview} from './review.js?v=2'
 import {lookup,analyze,sample,browserRoast} from './core.js?v=3'
 async function getResult(q){
  if(['localhost','127.0.0.1'].includes(location.hostname)){
@@ -33,19 +34,25 @@ async function roast(demo){
  return el}))
  $('#facts').textContent=result.evidence?.join(' / ')||'Extra GitHub details unavailable.'
  const ai=$('#ai'),notice=$('#notice')
- const state=await globalThis.LanguageModel?.availability().catch(()=>'unavailable')
+ const state=await nativeReady()?'available':'cloud'
  setupReview(d.name,demo,result.mode,state)
- ai.hidden=!['available','downloadable','downloading'].includes(state)
- ai.textContent=state==='available'?'Generate AI roast':'Download browser model and roast'
- notice.textContent=ai.hidden?(result.source==='Ollama'?'Local AI via Ollama':'Browser AI unavailable here. Showing a rule-based review.'):'On-device AI. First use may require a large model download.'
+ ai.hidden=false
+ ai.textContent=state==='available'?'Generate AI roast':globalThis.puter?.ai?'Generate roast with Puter':'Enable Puter AI'
+ notice.textContent=state==='available'?'Uses built-in AI.':'Optional cloud AI uses your Puter account and may cost credits. Sends public repository statistics and checklist results. No code or commit text in the prompt.'
  ai.onclick=async()=>{
   ai.disabled=$('#submit').disabled=$('#demo').disabled=true
-  notice.textContent='Preparing on-device AI...'
+  notice.textContent='Preparing AI...'
   try{
-   showReview(await browserRoast(result))
-   notice.textContent='AI can make mistakes. Check the facts above.'
+   if(state==='cloud'&&!globalThis.puter?.ai){
+    await loadProvider()
+    ai.textContent='Generate roast with Puter'
+    notice.textContent='Allow the Puter sign-in popup. This sends repository statistics to Puter and may use paid credits.'
+    return
+   }
+   showReview(state==='available'?await browserRoast(result):await cloudRoast(result))
+   notice.textContent='AI can make mistakes.'+(state==='cloud'?' Each Puter request may use paid credits.':'')
    ai.textContent='Try another AI roast'
-  }catch{notice.textContent='AI could not finish. Your previous review is still here.'}
+  }catch(e){notice.textContent='AI could not finish. '+(e?.message||'Allow popups and check your AI credits.')+' Your previous review is still here.'}
   finally{ai.disabled=$('#submit').disabled=$('#demo').disabled=false}
  }
  $('#status').textContent=''

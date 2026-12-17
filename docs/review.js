@@ -1,3 +1,4 @@
+import {generate,loadProvider} from './ai.js?v=1'
 import {github} from './core.js?v=3'
 
 const rules={
@@ -132,20 +133,26 @@ export function setupReview(name,demo,mode,state){
       node('h4',title,box)
       node('p',body,box)
      }
-     if(['available','downloadable','downloading'].includes(state)){
-      const btn=node('button',state==='available'?'Ask AI for a refactoring example':'Download model and ask AI',box)
+     if(state){
+      if(state==='cloud')node('small','Optional Puter AI receives the issue type, suggested fix and language. Sign-in and paid credits may be required.',box)
+      const btn=node('button',state==='available'?'Ask AI for a refactoring example':'Ask Puter AI for an example',box)
       const output=node('pre','',box)
       btn.onclick=async()=>{
        btn.disabled=true
        output.textContent='Preparing on-device example...'
        let session
        try{
+        if(state==='cloud'&&!globalThis.puter?.ai){
+         await loadProvider()
+         output.textContent='Puter ready. Click again to generate and allow the sign-in popup.'
+         return
+        }
         const signal=AbortSignal.timeout(60000)
-        session=await globalThis.LanguageModel.create({signal})
+        if(state==='available')session=await globalThis.LanguageModel.create({signal})
         const lang=h.path.split('.').pop().toLowerCase()
         const prompt='As a principal software architect, give an illustrative before and after refactoring in '+lang+' for this possible issue. Explain one trade-off and a regression test. Use plain text under 180 words. You have no original code. Do not claim the example is from the repository. '+h.title+'. '+h.fix
-        output.textContent='AI example (illustrative only)\n'+await session.prompt(prompt,{signal})
-       }catch{output.textContent='AI unavailable. See the suggested change above.'}
+        output.textContent='AI example (illustrative only)\n'+(session?await session.prompt(prompt,{signal}):await generate(prompt))
+       }catch(e){output.textContent='AI could not finish. '+e.message}
        finally{session?.destroy();btn.disabled=false}
       }
      }
