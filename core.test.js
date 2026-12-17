@@ -58,3 +58,27 @@ test('optional API errors leave the base review intact',async()=>{
  assert.deepEqual(r.evidence,[])
  assert.equal(r.line,report(sample,'funny').line)
 })
+import {inspect,scan} from './docs/review.js'
+test('architect demo locates silent errors and UI coupling',async()=>{
+ const r=await scan('demo',true)
+ assert.deepEqual(r.hits.map(h=>[h.id,h.n]),[['silent',6],['mixed',4]])
+})
+test('distinguish repeated blocks and dense decisions',()=>{
+ const text=Array.from({length:7},(_,i)=>'if (ready'+i+') runScheduledJob()').join('\n')
+ const hits=inspect([{path:'a.js',text},{path:'b.js',text}])
+ assert.deepEqual(hits.map(h=>h.id),['copy','branch','branch'])
+ assert.equal(inspect([{path:'a.js',text:'// catch(e) {}\ntry{} catch(e){throw e}'}]).length,0)
+})
+test('limits scan, excludes test files and tolerates missing blobs',async()=>{
+ const tree=Array.from({length:12},(_,i)=>({path:i===0?'a.test.js':i+'.js',type:'blob',sha:String(i),size:100-i}))
+ let reads=0
+ const r=await scan('a/b',false,async path=>{
+  if(path.includes('/trees/'))return {tree}
+  reads++
+  if(path.endsWith('/2'))throw Error()
+  return {content:btoa('const a=1')}
+ })
+ assert.equal(reads,8)
+ assert.equal(r.eligible,11)
+ assert.equal(r.files.length,7)
+})

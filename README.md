@@ -14,7 +14,7 @@ Enter owner/repo, a GitHub repository URL or a username. For usernames we pick t
 
 ## Scoring
 
-The About score measures profile completeness. Description length earns half a point per character, rounded to the nearest whole point and capped at 36. Extra whitespace is ignored. Each of the first four topics adds 6 points. A homepage and a GitHub-detected license add 20 each. This heuristic does not assess writing or code quality. RepoRoast never downloads source code.
+The About score measures profile completeness. Description length earns half a point per character, rounded to the nearest whole point and capped at 36. Extra whitespace is ignored. Each of the first four topics adds 6 points. A homepage and a GitHub-detected license add 20 each. This heuristic does not assess writing or code quality. Source inspection is optional and separate from scoring.
 
 ## Optional local AI
 
@@ -24,3 +24,11 @@ With Ollama running locally and a model installed, set the OLLAMA_MODEL environm
     npm start
 
 Both AI modes receive structured metadata and aggregate observations. Raw commit messages, README text and author details stay out of the prompt. If the model fails or times out, built-in lines take over. The score always comes from the checklist.
+
+## Architect review
+
+After a roast, choose **Architect review**. The browser fetches the default branch tree and up to eight of the largest eligible source files (maximum 80,000 bytes each) from public GitHub. The sample uses a local example. Common test, dependency and generated paths are skipped. Each scan costs up to nine extra GitHub API calls.
+
+The review flags possible empty handlers, repeated blocks, dense branches, large files and direct DOM access alongside network calls. Checks use line patterns, vary by language and can misread strings, comments or generated code. Files are never executed. Verify each location before changing code.
+
+Filter by area to see evidence, impact, a proposed change and a test. Supported browsers can generate illustrative refactoring examples using the issue type, file extension and suggested change. No source text is sent to the model. This review does not change the About score.

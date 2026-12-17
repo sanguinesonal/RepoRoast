@@ -1,3 +1,4 @@
+import {setupReview} from './review.js?v=1'
 import {lookup,analyze,sample,browserRoast} from './core.js?v=3'
 async function getResult(q){
  if(['localhost','127.0.0.1'].includes(location.hostname)){
@@ -33,6 +34,7 @@ async function roast(demo){
  $('#facts').textContent=result.evidence?.join(' / ')||'Extra GitHub details unavailable.'
  const ai=$('#ai'),notice=$('#notice')
  const state=await globalThis.LanguageModel?.availability().catch(()=>'unavailable')
+ setupReview(d.name,demo,mode,state)
  ai.hidden=!['available','downloadable','downloading'].includes(state)
  ai.textContent=state==='available'?'Generate AI roast':'Download browser model and roast'
  notice.textContent=ai.hidden?(result.source==='Ollama'?'Local AI via Ollama':'Browser AI unavailable here. Showing a rule-based review.'):'On-device AI. First use may require a large model download.'
