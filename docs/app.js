@@ -34,7 +34,7 @@ async function roast(demo){
  $('#facts').textContent=result.evidence?.join(' / ')||'Extra GitHub details unavailable.'
  const ai=$('#ai'),notice=$('#notice')
  const state=await globalThis.LanguageModel?.availability().catch(()=>'unavailable')
- setupReview(d.name,demo,mode,state)
+ setupReview(d.name,demo,result.mode,state)
  ai.hidden=!['available','downloadable','downloading'].includes(state)
  ai.textContent=state==='available'?'Generate AI roast':'Download browser model and roast'
  notice.textContent=ai.hidden?(result.source==='Ollama'?'Local AI via Ollama':'Browser AI unavailable here. Showing a rule-based review.'):'On-device AI. First use may require a large model download.'
