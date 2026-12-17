@@ -1,11 +1,53 @@
-﻿<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>RepoRoast — GitHub roast generator</title><link rel="stylesheet" href="./style.css?v=4">
-<header><strong>✳ RepoRoast</strong><span>GITHUB ROAST GENERATOR</span></header>
-<main><section><svg viewBox="0 0 160 150" aria-hidden="true"><g stroke="#201b19" stroke-width="5" stroke-linejoin="round" stroke-linecap="round"><ellipse cx="80" cy="137" rx="52" ry="6"/><path fill="#ff572e" d="M80 134Q14 131 36 58L52 75Q41 43 83 6Q79 33 104 54L117 34Q157 126 80 134Z"/><path fill="#ffd04e" stroke="none" d="M80 131Q33 124 75 75L86 98L99 82Q121 127 80 131"/><path d="M43 73L76 77Q62 111 43 73M84 77L118 73Q99 111 84 77M76 78H84"/><path fill="none" d="M70 104Q80 112 92 100M15 36V54M6 45H24M139 14V32M130 23H148"/></g></svg>
-<h1>Roast my <em>repo.</em></h1><p>Drop a public GitHub repo. Get a quick roast, then review the code like an architect.</p>
-<form><input aria-label="GitHub repository or username" required maxlength="180" placeholder="github.com/owner/repo or username" autocomplete="off" spellcheck="false">
-<fieldset><legend>Choose a tone</legend><label><input type="radio" name="tone" value="funny" checked>Funny</label><label><input type="radio" name="tone" value="savage">Savage</label><label><input type="radio" name="tone" value="pro">Professional</label></fieldset>
-<button id="submit">Roast it ↗</button></form>
-<button id="demo">Try a sample repo</button><small>Usernames select the most recently pushed original repo among the latest 100.</small></section>
+﻿<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>RepoRoast — GitHub roast generator</title>
+<link rel="stylesheet" href="./style.css?v=7">
+</head>
+<body>
+<header><nav>
+<a class="logo" href="./"><span>✳</span> RepoRoast</a>
+<a class="star" href="https://github.com/sanguinesonal/RepoRoast" target="_blank" rel="noopener">☆ &nbsp;Star on GitHub</a>
+</nav></header>
+<main>
+<section class="hero">
+<div class="title"><h1>Roast my <em>repo.</em></h1><svg viewBox="0 0 160 150" aria-hidden="true"><g stroke="#201b19" stroke-width="5" stroke-linejoin="round" stroke-linecap="round"><ellipse cx="80" cy="137" rx="52" ry="6"/><path fill="#ff572e" d="M80 134Q14 131 36 58L52 75Q41 43 83 6Q79 33 104 54L117 34Q157 126 80 134Z"/><path fill="#ffd04e" stroke="none" d="M80 131Q33 124 75 75L86 98L99 82Q121 127 80 131"/><path d="M43 73L76 77Q62 111 43 73M84 77L118 73Q99 111 84 77M76 78H84"/><path fill="none" d="M70 104Q80 112 92 100M15 36V54M6 45H24M139 14V32M130 23H148"/></g></svg></div>
+<p>Get a roast, a profile score, and a code review for any public GitHub repo.</p>
+</section>
+<form>
+<div class="row"><label for="repo">GitHub repo or username</label><button id="demo" type="button">Try a sample repo ↗</button></div>
+<div class="field"><span aria-hidden="true">&lt;/&gt;</span><input id="repo" aria-label="GitHub repository or username" required maxlength="180" placeholder="github.com/owner/repo" autocomplete="off" spellcheck="false" aria-describedby="hint"></div>
+<small id="hint">A username picks the most recently pushed original repo from the latest 100.</small>
+<fieldset><legend>Choose a tone</legend>
+<div class="tones">
+<label><input type="radio" name="tone" value="funny" checked><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="M7 14Q12 21 17 14M8 9v1m8-1v1"/></svg>Funny</label>
+<label><input type="radio" name="tone" value="savage"><svg viewBox="0 0 24 24"><path d="M12 22C1 22 3 10 6 8l2 4Q7 6 13 2q0 5 4 8l2-3c3 9 0 15-7 15Z"/><path d="m9 14 2 1m5-1-2 1"/></svg>Savage</label>
+<label><input type="radio" name="tone" value="pro"><svg viewBox="0 0 24 24"><rect x="2" y="7" width="20" height="14" rx="3"/><path d="M8 7V4h8v3M2 12q10 4 20 0m-10 1v3"/></svg>Professional</label>
+</div></fieldset>
+<button id="submit">Roast it <span>→</span></button>
 <div role="status" id="status"></div>
-<article hidden><div class="row"><small id="source"></small><b>About <span id="score"></span></b></div><h2></h2><div id="meta"></div><blockquote></blockquote><small id="facts"></small><button hidden id="ai">Generate AI roast</button><small id="notice" role="status"></small><button id="architect">Architect review</button><small>Inspect up to 8 public source files for code quality issues. Uses extra GitHub requests.</small><section id="review" aria-live="polite"></section><h3>GitHub About checklist</h3><div id="list"></div><small>Description earns up to 36 points at 72 characters. Each of the first four topics earns 6 points. A link and license earn 20 each. Code quality is outside this score.</small><button id="save">Download roast card ↓</button></article></main>
-<script type="module" src="./app.js?v=6"></script></html>
+</form>
+<article hidden>
+<section class="panel">
+<div class="row"><small id="source"></small><button id="save">Download card ↓</button></div>
+<h2></h2><div id="meta"></div>
+<blockquote></blockquote><small id="facts"></small>
+<div class="action"><button hidden id="ai">Generate AI roast</button><small id="notice" role="status"></small></div>
+</section>
+<section class="panel">
+<div class="row"><h3>GitHub About score</h3><b id="score"></b></div>
+<div id="list"></div>
+<details><summary>How scoring works</summary><small>Descriptions earn up to 36 points at 72 characters. Each of the first four topics earns 6 points. A link and license earn 20 each. This measures profile completeness only.</small></details>
+</section>
+<section class="panel">
+<h3>Code quality</h3>
+<div class="action"><button id="architect">Architect review</button><small>Check up to 8 public files for design, reliability, and maintenance issues. Uses extra GitHub requests.</small></div>
+<section id="review" aria-live="polite"></section>
+</section>
+</article>
+<footer>Public repositories only <span>✳</span> No sign-in for the basic roast</footer>
+</main>
+<script type="module" src="./app.js?v=7"></script>
+</body></html>

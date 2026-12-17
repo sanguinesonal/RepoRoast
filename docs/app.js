@@ -30,7 +30,20 @@ async function roast(demo){
  $('#meta').textContent=[d.language,d.stars+' stars',d.forks+' forks',d.archived?'Archived':''].filter(Boolean).join(' · ')
  $('#list').replaceChildren(...checks.map(({label,ok,tip,points,max})=>{
  const el=document.createElement('div')
- el.textContent=(points===max?'✓ ':ok?'◐ ':'○ ')+label+' '+points+'/'+max+(points<max?' — '+tip:'')
+ const title=document.createElement('strong')
+ title.textContent=label
+ const tally=document.createElement('b')
+ tally.textContent=points+'/'+max
+ const meter=document.createElement('progress')
+ meter.max=max
+ meter.value=points
+ meter.title=label
+ el.append(title,tally,meter)
+ if(points<max){
+  const hint=document.createElement('small')
+  hint.textContent=tip
+  el.append(hint)
+ }
  return el}))
  $('#facts').textContent=result.evidence?.join(' / ')||'Extra GitHub details unavailable.'
  const ai=$('#ai'),notice=$('#notice')
@@ -57,7 +70,7 @@ async function roast(demo){
  }
  $('#status').textContent=''
  card.hidden=false
- card.scrollIntoView({behavior:'smooth',block:'nearest'})
+ card.scrollIntoView({behavior:'auto',block:'start'})
  }catch(e){$('#status').textContent=e.message}
  finally{$('#submit').disabled=$('#demo').disabled=false}
 }
