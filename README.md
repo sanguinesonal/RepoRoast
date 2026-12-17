@@ -14,7 +14,7 @@ Enter owner/repo, a GitHub repository URL or a username. For usernames we pick t
 
 ## Scoring
 
-The About score awards 25 points each for a description, topics, homepage URL and GitHub-detected license. It measures presence only. RepoRoast never downloads source code.
+The About score measures profile completeness. Description length earns half a point per character, rounded to the nearest whole point and capped at 36. Extra whitespace is ignored. Each of the first four topics adds 6 points. A homepage and a GitHub-detected license add 20 each. This heuristic does not assess writing or code quality. RepoRoast never downloads source code.
 
 ## Optional local AI
 

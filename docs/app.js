@@ -1,4 +1,4 @@
-import {lookup,report,sample} from './core.js'
+import {lookup,report,sample} from './core.js?v=2'
 async function getResult(q){
  if(['localhost','127.0.0.1'].includes(location.hostname)){
   return (await fetch('/api?'+q,{headers:{'X-Roast':'1'}})).json()
@@ -22,9 +22,9 @@ async function roast(demo){
  $('h2').textContent=d.name
  $('#meta').textContent=[d.language,d.stars+' stars',d.forks+' forks',d.archived?'Archived':''].filter(Boolean).join(' · ')
  $('blockquote').textContent=line
- $('#list').replaceChildren(...checks.map(({label,ok,tip})=>{
+ $('#list').replaceChildren(...checks.map(({label,ok,tip,points,max})=>{
  const el=document.createElement('div')
- el.textContent=ok?'✓ '+label:'○ '+label+' — '+tip
+ el.textContent=(points===max?'✓ ':ok?'◐ ':'○ ')+label+' '+points+'/'+max+(points<max?' — '+tip:'')
  return el}))
  $('#save').onclick=()=>download(d.name,line,score,demo)
  $('#status').textContent=''
